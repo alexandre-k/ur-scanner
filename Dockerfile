@@ -11,8 +11,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,uid=0,gid=0 \
 
 # Stage 2: Minimal Runtime
 FROM alpine:3.24
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN addgroup -S -g 10001 appgroup && adduser -S -u 10001 -G appgroup appuser
 COPY --from=builder /usr/local/bin/ur-scanner /usr/local/bin/ur-scanner
 
-USER appuser
+USER 10001:10001
 ENTRYPOINT ["/usr/local/bin/ur-scanner"]
