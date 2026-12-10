@@ -43,9 +43,28 @@ service:
   type: ClusterIP
   port: 8080
 
+# The image's user is the name "appuser", which Kubernetes cannot check against
+# runAsNonRoot, so give a numeric UID. The binary needs no home or writable files.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
 # OpenTelemetry Collector Subchart Configuration
+# Disabled: the app sends traces and metrics straight to the homelab's
+# otel-collector.monitoring and logs to loki.monitoring (src/telemetry.rs), so
+# this collector received nothing. It also stayed in CreateContainerConfigError
+# because no chart creates the rust-app-grafana-secret it reads. Re-enable only
+# together with that Secret, to ship to Grafana Cloud.
 opentelemetry-collector:
-  enabled: true
+  enabled: false
   mode: deployment
   replicaCount: 1
   image:
