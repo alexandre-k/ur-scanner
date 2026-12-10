@@ -1,19 +1,19 @@
 replicaCount: 1
 
 image:
-  repository: your-user/ur-scanner
+  repository: kmalexandre/ur-scanner
   pullPolicy: Always
-  tag: "0.1.2"
+  tag: "0.1.3"
 
 estates:
   - name: "行田"
     shisya: "30"
     danchi: "268"
     shikibetu: "0"
-  - name: "高根台"
-    shisya: "30"
-    danchi: "083"
-    shikibetu: "0"
+  # - name: "高根台"
+  #   shisya: "30"
+  #   danchi: "083"
+  #   shikibetu: "0"
   # - name: "高根台"
   #   shisya: "30"
   #   danchi: "083"
