@@ -23,9 +23,13 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Generate timestamp tag
+      # Tags: the Cargo.toml version (what rust-app-chart/values.yaml image.tag
+      # points at), a timestamp, and latest.
+      - name: Generate tags
         id: vars
-        run: echo "TAG=$(date +%s)" >> $GITHUB_OUTPUT
+        run: |
+          echo "TAG=$(date +%s)" >> $GITHUB_OUTPUT
+          echo "VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)" >> $GITHUB_OUTPUT
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
@@ -34,6 +38,7 @@ jobs:
           file: ./Dockerfile
           push: ${{ github.event_name != 'pull_request' }}
           tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/ur-scanner:${{ steps.vars.outputs.VERSION }}
             ${{ secrets.DOCKERHUB_USERNAME }}/ur-scanner:${{ steps.vars.outputs.TAG }}
             ${{ secrets.DOCKERHUB_USERNAME }}/ur-scanner:latest
           cache-from: type=gha
